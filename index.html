@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Game PAI – Mengamalkan Puasa Sunah</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&family=Rye&display=swap" rel="stylesheet">
+
+<style>
+html,body{
+  margin:0;height:100%;overflow:hidden;
+  font-family:Poppins;background:#000
+}
+:root{--emas:#FFD700}
+
+/* ===== SPLASH ===== */
+#splash{
+  position:absolute;inset:0;
+  background:url('https://github.com/cikgudirman/gaing-diam/blob/main/tampilan%20awal.png?raw=true')
+  center/cover no-repeat;
+  display:flex;justify-content:flex-end;align-items:center;flex-direction:column;
+}
+#btnStart{
+  margin-bottom:8vh;
+  padding:18px 60px;
+  font-family:Rye;font-size:1.6rem;
+  border-radius:50px;
+  background:linear-gradient(#FFD700,#C9A000);
+  border:none;cursor:pointer;
+  animation:pulse 1.3s infinite;
+}
+@keyframes pulse{50%{transform:scale(1.08)}}
+
+/* ===== ARENA ===== */
+#arena{
+  position:absolute;inset:0;display:none;
+  flex-direction:column;align-items:center;
+  background:url('https://raw.githubusercontent.com/cikgudirman-create/ASET-GASING-BARU/main/arena%20permainan%20TEMPLATE%20GAME.png')
+  center/cover no-repeat;
+}
+
+#scoreBox{
+  position:absolute;top:20px;right:30px;
+  background:rgba(0,0,0,.7);
+  color:var(--emas);
+  padding:10px 25px;border-radius:30px;
+  font-family:Rye;font-size:1.3rem;
+}
+
+#question{
+  margin-top:6vh;width:70%;
+  background:rgba(0,0,0,.75);
+  color:#fff;padding:28px;
+  border-radius:25px;
+  border:4px solid var(--emas);
+  text-align:center;font-size:1.5rem;
+}
+
+#answers{
+  margin-top:25px;width:70%;
+  display:grid;grid-template-columns:1fr 1fr;gap:18px;
+}
+
+.answer{
+  padding:18px;font-size:1.2rem;
+  background:#3E2723;color:var(--emas);
+  border:3px solid var(--emas);
+  border-radius:18px;cursor:pointer;
+}
+.answer.lock{pointer-events:none;opacity:.6}
+
+/* ===== GASING ===== */
+.gasing{
+  position:absolute;
+  bottom:calc(12vh + 2.5cm); /* ⬅️ DINAIKKAN 2,5 CM */
+  width:170px;height:170px;
+  transition:.8s;
+}
+#gL{left:8vw} 
+#gR{right:8vw}
+
+.spin{
+  width:100%;height:100%;
+  background:url('https://github.com/cikgudirman/gaing-diam/blob/main/gasing%20diam.png?raw=true')
+  center/contain no-repeat;
+}
+.spin.active{
+  background-image:url('https://raw.githubusercontent.com/cikgudirman-create/ASET-GASING-BARU/main/EFEK%20GASING%20KETIKA%20MENJAWAB.png');
+  animation:spin .4s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.naik{transform:translateY(-220px) scale(1.15)}
+.jatuh{transform:scale(1.25)}
+
+#tabrak{
+  position:absolute;bottom:14vh;width:320px;height:320px;
+  background:url('https://raw.githubusercontent.com/cikgudirman-create/ASET-GASING-BARU/main/EFEK%20GASING%20BERADU.png')
+  center/contain no-repeat;
+  transform:scale(0);transition:.25s;
+}
+
+/* ===== FEEDBACK ===== */
+#feedback{position:absolute;top:38%;display:none}
+#feedback img{width:320px;filter:drop-shadow(0 0 30px gold)}
+
+/* ===== END SCREEN ===== */
+#endScreen{
+  position:absolute;inset:0;display:none;
+  background:url('https://github.com/cikgudirman/halaman-pengembang/blob/main/halaman%20pengembang.png?raw=true')
+  center/cover no-repeat;
+  justify-content:center;align-items:flex-end;
+}
+#endButtons{
+  margin-bottom:10vh;
+  display:flex;gap:25px;
+}
+.endBtn{
+  padding:16px 50px;
+  font-family:Rye;font-size:1.4rem;
+  border-radius:40px;border:none;
+  cursor:pointer;
+  background:linear-gradient(#FFD700,#C9A000);
+}
+.endBtn.exit{
+  background:linear-gradient(#ff5252,#c62828);
+  color:#fff
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgm" loop preload="auto">
+  <source src="https://raw.githubusercontent.com/cikgudirman-create/audio-OK/main/alex-productions-happy-and-fun-background-music(chosic.com).mp3">
+</audio>
+
+<audio id="sfx" preload="auto">
+  <source src="https://raw.githubusercontent.com/cikgudirman/gasing-beradu/main/gasing%20beradu.mp3">
+</audio>
+
+<div id="splash">
+  <button id="btnStart" onclick="startGame()">▶ MULAI GAME</button>
+</div>
+
+<div id="arena">
+  <div id="scoreBox">SKOR: <span id="score">0</span></div>
+  <div id="question"></div>
+
+  <div id="answers">
+    <button class="answer" onclick="jawab(0)"></button>
+    <button class="answer" onclick="jawab(1)"></button>
+    <button class="answer" onclick="jawab(2)"></button>
+    <button class="answer" onclick="jawab(3)"></button>
+  </div>
+
+  <div id="feedback"><img id="fbImg"></div>
+  <div id="gL" class="gasing"><div class="spin"></div></div>
+  <div id="gR" class="gasing"><div class="spin"></div></div>
+  <div id="tabrak"></div>
+</div>
+
+<div id="endScreen">
+  <div id="endButtons">
+    <button class="endBtn" onclick="mainLagi()">MAIN LAGI</button>
+    <button class="endBtn exit" onclick="keluar()">KELUAR</button>
+  </div>
+</div>
+
+<script>
+/* ===== BANK SOAL (BANYAK, ACAK) ===== */
+const bank = [
+  {q:"Puasa sunah adalah puasa yang hukumnya …",a:["Wajib","Haram","Sunah","Makruh"],c:2},
+  {q:"Puasa Senin dan Kamis termasuk puasa …",a:["Wajib","Sunah","Makruh","Haram"],c:1},
+  {q:"Puasa Arafah dilaksanakan pada tanggal … Dzulhijjah",a:["8","9","10","11"],c:1},
+  {q:"Puasa Asyura dilaksanakan pada tanggal … Muharram",a:["9","10","11","12"],c:1},
+  {q:"Puasa Tasu’a dilaksanakan pada tanggal … Muharram",a:["8","9","10","11"],c:1},
+  {q:"Puasa enam hari di bulan Syawal disebut puasa …",a:["Arafah","Asyura","Syawal","Daud"],c:2},
+  {q:"Puasa Daud dilakukan dengan cara …",a:["Setiap hari","Sehari puasa sehari tidak","Seminggu sekali","Sebulan penuh"],c:1},
+  {q:"Puasa Ayyamul Bidh dilaksanakan pada tanggal … Hijriah",a:["1–3","13–15","10–12","27–29"],c:1},
+  {q:"Puasa sunah bertujuan untuk melatih …",a:["Kesabaran","Kemalasan","Kesombongan","Permusuhan"],c:0},
+  {q:"Puasa sunah yang dilarang dilakukan pada hari …",a:["Senin","Kamis","Idulfitri","Arafah"],c:2},
+  {q:"Niat puasa sunah boleh dilakukan …",a:["Setelah magrib","Sebelum zuhur","Setelah berbuka","Kapan saja"],c:1},
+  {q:"Puasa sunah dilakukan dengan penuh …",a:["Paksaan","Keikhlasan","Kesedihan","Takut"],c:1},
+  {q:"Puasa Asyura dianjurkan sebagai bentuk …",a:["Kesedihan","Syukur","Paksaan","Permusuhan"],c:1},
+  {q:"Puasa sunah mendatangkan …",a:["Dosa","Pahala","Hukuman","Masalah"],c:1},
+  {q:"Puasa sunah termasuk ibadah …",a:["Wajib","Sunah","Makruh","Haram"],c:1}
+];
+
+let soal=[],i=0,skor=0,lock=false;
+const bgm=document.getElementById("bgm");
+const sfx=document.getElementById("sfx");
+sfx.volume=0.45;
+
+function startGame(){
+  splash.style.display="none";
+  endScreen.style.display="none";
+  arena.style.display="flex";
+  bgm.play();
+  skor=0; score.innerText=0;
+  soal = bank.sort(()=>0.5-Math.random()).slice(0,10); // ⬅️ 10 soal acak
+  i=0;
+  load();
+}
+
+function load(){
+  lock=false;
+  feedback.style.display="none";
+  question.innerText=soal[i].q;
+  document.querySelectorAll(".answer").forEach((b,n)=>{
+    b.innerText=soal[i].a[n];
+    b.classList.remove("lock");
+  });
+  reset();
+}
+
+function reset(){
+  gL.style.left="8vw"; gR.style.right="8vw";
+  gL.className="gasing"; gR.className="gasing";
+  gL.firstElementChild.className="spin";
+  gR.firstElementChild.className="spin";
+  tabrak.style.transform="scale(0)";
+}
+
+function jawab(n){
+  if(lock)return; lock=true;
+  document.querySelectorAll(".answer").forEach(b=>b.classList.add("lock"));
+  const benar=n===soal[i].c;
+  if(benar){skor+=10;score.innerText=skor}
+
+  gL.firstElementChild.classList.add("active");
+  gR.firstElementChild.classList.add("active");
+
+  gL.style.left="calc(50% - 85px)";
+  gR.style.right="calc(50% - 85px)";
+  gL.classList.add("naik"); gR.classList.add("naik");
+
+  setTimeout(()=>{
+    gL.classList.replace("naik","jatuh");
+    gR.classList.replace("naik","jatuh");
+    tabrak.style.transform="scale(1)";
+    sfx.currentTime=0; sfx.play();
+  },600);
+
+  setTimeout(()=>{
+    reset();
+    fbImg.src=benar
+      ?"https://github.com/cikgudirman/BETUL-DAN-SALAH/blob/main/benar.png?raw=true"
+      :"https://github.com/cikgudirman/BETUL-DAN-SALAH/blob/main/salah.png?raw=true";
+    feedback.style.display="block";
+  },1500);
+
+  setTimeout(()=>{
+    i++;
+    if(i<soal.length) load();
+    else finish();
+  },3000);
+}
+
+function finish(){
+  arena.style.display="none";
+  endScreen.style.display="flex";
+}
+
+function mainLagi(){
+  endScreen.style.display="none";
+  splash.style.display="flex";
+}
+
+function keluar(){
+  bgm.pause();
+  arena.style.display="none";
+  endScreen.style.display="none";
+  splash.style.display="none";
+}
+</script>
+
+</body>
+</html>
